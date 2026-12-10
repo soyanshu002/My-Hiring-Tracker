@@ -1,0 +1,157 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  /* Urban Company inspired Light Mode default (#FFFFFF, #F7F7FA, #0F0F12, #6E42E5) */
+  --brand-50: 245 243 255;
+  --brand-100: 237 233 254;
+  --brand-300: 91 50 214;
+  --brand-400: 110 66 229;
+  --brand-500: 110 66 229;
+  --brand-600: 110 66 229;
+  --brand-700: 91 50 214;
+}
+
+html.dark {
+  color-scheme: dark;
+  /* Urban Company inspired Dark Mode (#09090B, #131317, #FAFAFA, #8B5CF6) */
+  --brand-50: 245 243 255;
+  --brand-100: 237 233 254;
+  --brand-300: 196 181 253;
+  --brand-400: 167 139 250;
+  --brand-500: 139 92 246;
+  --brand-600: 124 58 237;
+  --brand-700: 109 40 217;
+}
+
+body {
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: contain;
+}
+
+/* ============================================================================
+   Sharp Light Mode (Default) & Crisp Obsidian Dark Mode
+   ============================================================================ */
+html.light body {
+  background-color: #f7f7fa !important;
+  color: #0f0f12 !important;
+}
+
+html.light header,
+html.light nav[aria-label="Bottom Navigation"] {
+  background-color: rgba(255, 255, 255, 0.96) !important;
+  border-color: #e4e4ea !important;
+}
+
+html.light
+  .bg-neutral-950:not(.resume-paper):not(.resume-paper *):not(.uc-hero):not(.uc-hero *),
+html.light
+  .bg-white:not(.resume-paper):not(.resume-paper *):not(.uc-hero):not(.uc-hero *) {
+  background-color: #ffffff !important;
+  color: #0f0f12 !important;
+}
+
+html.light
+  .bg-black:not(.resume-paper):not(.resume-paper *):not(.uc-hero):not(.uc-hero *),
+html.light
+  .bg-neutral-900:not(.resume-paper):not(.resume-paper *):not(.uc-hero):not(.uc-hero *),
+html.light
+  .bg-neutral-100:not(.resume-paper):not(.resume-paper *):not(.uc-hero):not(.uc-hero *),
+html.light
+  .bg-black\/50:not(.resume-paper):not(.resume-paper *):not(.uc-hero):not(.uc-hero *),
+html.light
+  .bg-black\/70:not(.resume-paper):not(.resume-paper *):not(.uc-hero):not(.uc-hero *) {
+  background-color: #f2f2f7 !important;
+  color: #0f0f12 !important;
+}
+
+html.light .border-neutral-800:not(.resume-paper *):not(.uc-hero *),
+html.light .border-neutral-800\/80:not(.resume-paper *):not(.uc-hero *),
+html.light .border-neutral-700:not(.resume-paper *):not(.uc-hero *),
+html.light .border-neutral-300:not(.resume-paper *):not(.uc-hero *),
+html.light .border-neutral-200:not(.resume-paper *):not(.uc-hero *) {
+  border-color: #e4e4ea !important;
+}
+
+html.light .text-neutral-100:not(.resume-paper *):not(.uc-hero *),
+html.light .text-neutral-200:not(.resume-paper *):not(.uc-hero *) {
+  color: #0f0f12 !important;
+}
+
+html.light .text-neutral-300:not(.resume-paper *):not(.uc-hero *) {
+  color: #3f3f46 !important;
+}
+
+html.light .text-neutral-400:not(.resume-paper *):not(.uc-hero *),
+html.light .text-neutral-500:not(.resume-paper *):not(.uc-hero *) {
+  color: #52525b !important;
+}
+
+html.light .text-emerald-300:not(.resume-paper *):not(.uc-hero *),
+html.light .text-emerald-400:not(.resume-paper *):not(.uc-hero *) {
+  color: #047857 !important;
+}
+
+html.light .text-amber-200:not(.resume-paper *):not(.uc-hero *),
+html.light .text-amber-300:not(.resume-paper *):not(.uc-hero *),
+html.light .text-amber-400:not(.resume-paper *):not(.uc-hero *) {
+  color: #b45309 !important;
+}
+
+html.light .text-rose-200:not(.resume-paper *):not(.uc-hero *),
+html.light .text-rose-300:not(.resume-paper *):not(.uc-hero *),
+html.light .text-rose-400:not(.resume-paper *):not(.uc-hero *) {
+  color: #be123c !important;
+}
+
+html.light .text-teal-300:not(.resume-paper *):not(.uc-hero *),
+html.light .text-teal-400:not(.resume-paper *):not(.uc-hero *) {
+  color: #0f766e !important;
+}
+
+html.dark body {
+  background-color: #09090b !important;
+  color: #fafafa !important;
+}
+
+html.dark header,
+html.dark nav[aria-label="Bottom Navigation"] {
+  background-color: rgba(13, 13, 16, 0.94) !important;
+  border-color: #26262e !important;
+}
+
+html.dark .bg-black:not(.resume-paper):not(.resume-paper *),
+html.dark .dark\:bg-black:not(.resume-paper):not(.resume-paper *) {
+  background-color: #09090b !important;
+}
+
+html.dark .bg-neutral-950:not(.resume-paper):not(.resume-paper *),
+html.dark .dark\:bg-neutral-950:not(.resume-paper):not(.resume-paper *),
+html.dark .dark\:bg-neutral-950\/70:not(.resume-paper):not(.resume-paper *) {
+  background-color: #131317 !important;
+}
+
+html.dark .bg-neutral-900:not(.resume-paper):not(.resume-paper *),
+html.dark .dark\:bg-neutral-900:not(.resume-paper):not(.resume-paper *) {
+  background-color: #1b1b21 !important;
+}
+
+html.dark .border-neutral-800:not(.resume-paper *),
+html.dark .dark\:border-neutral-800:not(.resume-paper *),
+html.dark .border-neutral-800\/80:not(.resume-paper *),
+html.dark .dark\:border-neutral-800\/80:not(.resume-paper *),
+html.dark .border-neutral-700:not(.resume-paper *),
+html.dark .dark\:border-neutral-700:not(.resume-paper *) {
+  border-color: #26262e !important;
+}
+
+/* Safe area padding for mobile PWA bottom navigation */
+.pb-safe-nav {
+  padding-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+}
+
+.bottom-nav-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}

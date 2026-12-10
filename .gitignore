@@ -1,0 +1,50 @@
+# Dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+
+# Testing & coverage
+/coverage
+
+# Next.js & static build outputs
+/.next/
+/out/
+/build/
+/dist/
+
+# Firebase CLI cache & personal project alias (keep .firebaserc.example)
+/.firebase/
+.firebaserc
+firebase-debug.log*
+firestore-debug.log*
+ui-debug.log*
+
+# Local dev / multi-tenant JSON database fallback
+/.local-data/
+
+# Environment variables & credentials (keep .env.example)
+.env
+.env.*
+!.env.example
+*.pem
+*-service-account*.json
+*firebase-adminsdk*.json
+
+# TypeScript & Next.js generated types
+*.tsbuildinfo
+next-env.d.ts
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+*.swp

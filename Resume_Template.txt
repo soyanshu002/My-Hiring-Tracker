@@ -1,0 +1,230 @@
+\documentclass[a4paper,9.8pt]{article}
+
+% -------------------- Packages --------------------
+\usepackage[margin=1.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fontawesome5}
+\usepackage{setspace}
+
+% -------------------- Page style --------------------
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\renewcommand{\baselinestretch}{1.02}
+
+% -------------------- Colors --------------------
+\definecolor{SectionBlue}{RGB}{50,45,130}
+
+% -------------------- Section formatting --------------------
+\titleformat{\section}
+{\vspace{2pt}\scshape\large\color{SectionBlue}}
+{}{0pt}{}
+[\vspace{2pt}\titlerule]
+
+\titlespacing*{\section}{0pt}{6pt}{4pt}
+
+% -------------------- List formatting --------------------
+\setlist[itemize]{leftmargin=*, itemsep=2pt, topsep=2pt, parsep=0pt, partopsep=0pt}
+\renewcommand\labelitemi{\textbullet}
+
+% -------------------- Custom commands --------------------
+% Two-line entry:
+% Line 1: Left bold title | right aligned bold/regular detail
+% Line 2: Left normal detail | right aligned date range
+\newcommand{\Entry}[4]{
+\begin{tabularx}{\textwidth}{@{}X r@{}}
+\textbf{#1} & #2 \\
+#3 & #4 \\
+\end{tabularx}
+}
+
+% Clean 2-line Sub-project entry:
+% Line 1: Project Title (Left) | Date (Right)
+% Line 2: Technologies used (Left)
+\newcommand{\EntrySub}[3]{
+\begin{tabularx}{\textwidth}{@{}X r@{}}
+\textbf{#1} & \textbf{ #3} \\
+\small\textcolor{black!100!black}{#2} & \\
+\end{tabularx}
+}
+
+% One-line entry
+\newcommand{\EntryOne}[2]{
+\begin{tabularx}{\textwidth}{@{}X r@{}}
+\textbf{#1} & #2 \\
+\end{tabularx}
+}
+
+% Achievement row: Left label | description | year (right)
+\newcommand{\AchRow}[3]{
+\begin{tabularx}{\textwidth}{@{}>{\bfseries}p{0.25\textwidth} X r@{}}
+#1 & #2 & #3 \\
+\end{tabularx}
+}
+
+% -------------------- Document --------------------
+\begin{document}
+\vspace{-15mm}
+
+% -------------------- Header --------------------
+\begin{center}
+{\Large \textbf{Soyanshu Sahoo}}\\[-1pt]
+\small
+\faLinkedin\ \href{https://www.linkedin.com/in/soyanshusahoo}{soyanshusahoo}
+\,|\, \faEnvelope\ \href{mailto:sahoo.soyanshu002@gmail.com}{sahoo.soyanshu002@gmail.com}
+\,|\, \faPhone\ +91-9937241286 \,|\,
+\faGithub\ \href{https://github.com/soyanshu002}{soyanshu002}
+\end{center}
+
+\vspace{-16pt}
+
+% -------------------- Education --------------------
+\section{Education}
+
+\Entry
+{National Institute of Technology, Rourkela, India}
+{\textbf{CGPA: 7.73/10.0}}
+{B.Tech + M.Tech (Dual Degree) in Metallurgical and Materials Engineering}
+{Nov 2022 -- Present}
+\vspace{-2pt}
+\Entry
+{ODM Public School, Bhubaneswar, India}
+{\textbf{Percentage: 88.6\%}}
+{CBSE, Science (PCM)}
+{May 2021}
+\vspace{-2pt}
+\Entry
+{O.P Jindal Public School, Barbil, Keonjhar, India}
+{\textbf{Percentage: 95.6\%}}
+{CBSE Class 10}
+{May 2019}
+
+\vspace{-13pt}
+
+% -------------------- Professional Experience --------------------
+\section{Professional Experience}
+
+\Entry
+{PMRL Department, NIT Rourkela}
+{Rourkela, Odisha}
+{Technical Research Intern \,|\, Data Analytics, Predictive Modeling \& Computer Vision}
+{}
+
+\vspace{pt}
+
+% --- Sub Project 1 ---
+\EntrySub
+{Blast Furnace Erosion Analytics \& Failure Prediction Model}
+{Python, SQL, Time-Series Analysis (ARIMA), Random Forest, Streamlit}
+{July 2025 -- May 2026}
+
+\vspace{-4pt}
+\begin{itemize}
+\item Engineered an end-to-end IoT analytics pipeline processing 6M+ spatial telemetry records ($R, \theta, Z$) with Random Forest imputation to track refractory erosion and prevent breakouts.
+\item Implemented ARIMA (5,1,0) time-series forecasting and 2D/3D thermal isotherm modeling to predict $1150^\circ\text{C}+$ threshold breaches, estimating remaining operational lifespan.
+\item Built an interactive analytical dashboard and automated reporting suite to deliver real-time predictive maintenance insights and risk diagnostics to plant engineers.
+\end{itemize}
+
+\vspace{3pt}
+
+% --- Sub Project 2 ---
+\EntrySub
+{Multiphase Flow \& Bubble Velocity Analytics using Computer Vision}
+{Python, OpenCV, SQL, Data Analytics, Zone-Wise Trend Identification}
+{Oct 2024 -- June 2025}
+
+\vspace{-4pt}
+\begin{itemize}
+\item Engineered a data analytics and computer vision pipeline (OpenCV, Python, SQL) to process 10,000+ data samples, performing zone-wise statistical analysis and trend identification.
+\item Achieved 80\% velocity estimation accuracy, deriving quantitative operational insights projected to reduce surface defects by 20\% and optimize manufacturing process controls.
+\end{itemize}
+
+\vspace{-11pt}
+
+% -------------------- Projects --------------------
+\section{Projects}
+
+\Entry
+{Advanced Financial Analytics \& Stock Forecasting Engine \,|\,
+\textcolor{black}{\href{https://sentiscrapper-financial-model.vercel.app/}{\faExternalLink*}}}
+{\textbf{Applied Data Analytics}}
+{Python, SQL, LangChain, Web Scraping, Financial KPIs}
+{}
+\vspace{-6pt}
+\begin{itemize}
+\item Engineered an automated ETL pipeline via web scraping to extract and structure key financial KPIs, macroeconomic indicators, and news sentiment into SQL relational schemas for analytics.
+\item Deployed GenAI agents (LangChain) and time-series models (LSTM/Random Forest) for 5-day recursive forecasting, evaluated via backtesting metrics ($\text{MSE}, \text{MAE}, R^2$).
+\end{itemize}
+
+\vspace{pt}
+
+\Entry
+{Multimodal Product Price Optimization \& Analytics \,|\,
+\textcolor{black}{\href{https://github.com/soyanshu002/Amazon-ML-Challenge}{\faExternalLink*}}}
+{\textbf{Predictive Pricing Analytics}}
+{Python, SQL, Natural Language Processing, Feature Engineering}
+{}
+\vspace{-6pt}
+\begin{itemize}
+\item Processed and validated 75k+ e-commerce product listings, engineering semantic features via TF-IDF, Truncated SVD, and statistical normalization for pricing analysis.
+\item Optimized a regression model using cross-validation and SMAPE metric optimization to deliver automated, high-accuracy price recommendations across product categories.
+\end{itemize}
+
+\vspace{-10pt}
+
+% -------------------- Leadership & Extracurricular Experience --------------------
+\section{Leadership Experience}
+
+\Entry
+{Secretary}
+{\textbf{Entrepreneurship Cell (E-Cell)}}
+{Club Operations \& Student Leadership}
+{Aug 2024 -- Aug 2025}
+\vspace{-6pt}
+\begin{itemize}
+\item Oversaw end-to-end club operations, stakeholder communications, and strategic initiatives to foster a thriving campus entrepreneurship ecosystem and mentor emerging student founders.
+\end{itemize}
+
+\vspace{-1pt}
+
+\Entry
+{Co-Convenor}
+{\textbf{National Entrepreneurship Summit}}
+{College Fest}
+{Feb 2025}
+\vspace{-6pt}
+\begin{itemize}
+\item Directed an 80+ member cross-functional team to execute a 3-day national summit for 1,000+ attendees, managing corporate sponsorships, budget allocation, and executive logistics.
+\end{itemize}
+
+\vspace{-11pt}
+
+% -------------------- Skills --------------------
+\section{Skills}
+
+\begin{itemize}[leftmargin=0.15in, itemsep=2pt, label={\tiny$\bullet$}]
+    \item \begin{tabularx}{\dimexpr\linewidth-0.15in\relax}[t]{@{}l @{\hspace{6pt}} X@{}}
+            \textbf{Programming \& Databases:} & Python, SQL (MySQL), C++
+          \end{tabularx}
+    \item \begin{tabularx}{\dimexpr\linewidth-0.15in\relax}[t]{@{}l @{\hspace{6pt}} X@{}}
+            \textbf{Data Analytics \& ML:} & Pandas, NumPy, Scikit-learn, Time Series Analysis, Statistical Modeling, OpenCV
+          \end{tabularx}
+    \item \begin{tabularx}{\dimexpr\linewidth-0.15in\relax}[t]{@{}l @{\hspace{6pt}} X@{}}
+            \textbf{Business \& Developer Tools:} & Excel/Google Sheets (Data Modeling), PowerBI, Tableau, Google Colab, Jupyter Notebook
+          \end{tabularx}
+    \item \begin{tabularx}{\dimexpr\linewidth-0.15in\relax}[t]{@{}l @{\hspace{6pt}} X@{}}
+            \textbf{Relevant Coursework:} & Database Management Systems, Time-Series Analysis, Statistics \& Probability, Data Visualization, Business Research Methodology, Predictive Analytics, Machine Learning
+          \end{tabularx}
+\end{itemize}
+\vspace{-11pt}
+
+
+
+
+\end{document}

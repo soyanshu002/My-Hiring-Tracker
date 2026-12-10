@@ -1,0 +1,250 @@
+\documentclass[letterpaper,11pt]{article}
+
+\usepackage{latexsym}
+\usepackage[empty]{fullpage}
+\usepackage{titlesec}
+\usepackage{marvosym}
+\usepackage[usenames,dvipsnames]{color}
+\usepackage{verbatim}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr} 
+\usepackage[english]{babel}
+\usepackage{tabularx}
+\usepackage{fontawesome5}
+\usepackage{multicol}
+\setlength{\multicolsep}{-3.0pt}
+\setlength{\columnsep}{-1pt}
+\input{glyphtounicode}
+
+
+%----------FONT OPTIONS----------
+% sans-serif
+% \usepackage[sfdefault]{FiraSans}
+% \usepackage[sfdefault]{roboto}
+% \usepackage[sfdefault]{noto-sans}
+% \usepackage[default]{sourcesanspro}
+
+% serif
+% \usepackage{CormorantGaramond}
+% \usepackage{charter}
+
+
+\pagestyle{fancy}
+\fancyhf{} % clear all header and footer fields
+\fancyfoot{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% Adjust margins
+\addtolength{\oddsidemargin}{-0.6in}
+\addtolength{\evensidemargin}{-0.5in}
+\addtolength{\textwidth}{1.19in}
+\addtolength{\topmargin}{-.7in}
+\addtolength{\textheight}{1.4in}
+
+\urlstyle{same}
+
+\raggedbottom
+\raggedright
+\setlength{\tabcolsep}{0in}
+
+% Sections formatting
+\titleformat{\section}{
+  \vspace{-4pt}\scshape\raggedright\large\bfseries
+}{}{0em}{}[\color{black}\titlerule \vspace{-5pt}]
+
+% Ensure that generate pdf is machine readable/ATS parsable
+\pdfgentounicode=1
+
+%-------------------------
+% Custom commands
+\newcommand{\resumeItem}[1]{
+  \item\small{
+    {#1 \vspace{-2pt}}
+  }
+}
+
+\newcommand{\classesList}[4]{
+    \item\small{
+        {#1 #2 #3 #4 \vspace{-2pt}}
+  }
+}
+
+\newcommand{\resumeSubheading}[4]{
+  \vspace{-2pt}\item
+    \begin{tabular*}{1.0\textwidth}[t]{l@{\extracolsep{\fill}}r}
+      \textbf{#1} & \textbf{\small #2} \\
+      \textit{\small#3} & \textit{\small #4} \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeSubSubheading}[2]{
+    \item
+    \begin{tabular*}{0.97\textwidth}{l@{\extracolsep{\fill}}r}
+      \textit{\small#1} & \textit{\small #2} \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeProjectHeading}[2]{
+    \item
+    \begin{tabular*}{1.001\textwidth}{l@{\extracolsep{\fill}}r}
+      \small#1 & \textbf{\small #2}\\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeSubItem}[1]{\resumeItem{#1}\vspace{-4pt}}
+
+\renewcommand\labelitemi{$\vcenter{\hbox{\tiny$\bullet$}}$}
+\renewcommand\labelitemii{$\vcenter{\hbox{\tiny$\bullet$}}$}
+
+\newcommand{\resumeSubHeadingListStart}{\begin{itemize}[leftmargin=0.0in, label={}]}
+\newcommand{\resumeSubHeadingListEnd}{\end{itemize}}
+\newcommand{\resumeItemListStart}{\begin{itemize}}
+\newcommand{\resumeItemListEnd}{\end{itemize}\vspace{-5pt}}
+\newcommand\sbullet[1][.5]{\mathbin{\vcenter{\hbox{\scalebox{#1}{\tiny$\bullet$}}}}}
+\newcommand{\descript}[1]{\color{subheadings}\raggedright\hspace*{0pt}\hfill\vspace{3pt}\fontsize{11pt}{13pt}\selectfont {#1 \\} \normalfont}
+
+%-------------------------------------------
+%%%%%%  RESUME STARTS HERE  %%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+
+
+
+\begin{center}
+    {\Huge \scshape Soyanshu Sahoo} \\ \vspace{5pt}
+    \small \raisebox{-0.1\height}\faPhone\ (+91) 9937241286 ~ \href{mailto:x@gmail.com}{\raisebox{-0.2\height}\faEnvelope\  \underline{sahoo.soyanshu002@gmail.com}} ~ 
+    \href{https://www.linkedin.com/in/soyanshu-sahoo-96b960213/}{\raisebox{-0.2\height}\faLinkedin\ \underline{soyanshusahoo}}  ~
+    \href{https://github.com/soyanshu002}{\raisebox{-0.2\height}\faGithub\ \underline{soyanshu002}}
+    \vspace{-8pt}
+\end{center}
+
+
+%-----------EDUCATION-----------
+\section{Education}
+  \resumeSubHeadingListStart
+    \resumeSubheading
+{National Institute of Technology, Rourkela}{Nov 2022 -- Present}
+{B.Tech + M.Tech (Dual Degree), Metallurgical and Materials Engineering (CGPA: 7.73)}{Rourkela, Odisha}
+    \resumeSubheading
+      {ODM Public School, Bhubaneswar}{May 2021}
+      {AISCCE -- CBSE, Science (PCM) (Percentage - 88.6\%)}{Bhubaneswar, Odisha}
+    \resumeSubheading
+      {O.P Jindal Public School, Barbil, Keonjhar}{May 2019}
+      {AISSE -- CBSE (Percentage - 95.6\%)}{Keonjhar, Odisha}
+  \resumeSubHeadingListEnd
+
+%------RELEVANT COURSEWORK-------
+\section{Relevant Coursework}
+
+        \begin{multicols}{3}
+            \begin{itemize}[itemsep=-5pt, parsep=3pt]
+                \item\small Database Management Systems
+                
+                \item Software Engineering Principles
+                \item Data Structures and Algorithms
+                \item Deep Learning
+                \item Machine Learning
+                \item Computer Networks
+                
+                \item Computer Vision
+                \item MLOps \& Model Deployment
+                \item OOPS
+                
+            \end{itemize}
+        \end{multicols}
+        \vspace*{2.0\multicolsep}
+    
+    
+%-----------Experience-----------%
+\section{Work Experience}
+
+  \resumeSubHeadingListStart
+
+    \resumeSubheading
+      {Technical Research Intern}{Jan 2024 -- Aug 2025}
+      {PMRL Department, NIT Rourkela}{Rourkela, Odisha}
+      
+      \resumeItemListStart
+        \resumeItem{\textbf{Built a computer vision pipeline} with OpenCV and ML to \textbf{analyze 10,000+ images, using CLAHE and Hough Circle Detection} for bubble classification and velocity tracking in continuous casting.}\\
+        \resumeItem{\textbf{Achieved 92\% velocity estimation accuracy}, generating insights that can \textbf{reduce steel surface defects by 20\%} and enhance overall casting quality.}\\
+       
+       
+      \resumeItemListEnd
+    \resumeSubHeadingListEnd
+\vspace{-16pt}
+
+%-----------PROJECTS-----------%
+
+\section{Projects}
+  \resumeSubHeadingListStart
+    
+    \resumeSubheading
+      {Advanced Data-Driven Stock Forecasting Model}{Oct 2025}
+{Python, FastAPI, LangChain, REST APIs, Web Scraping, Time Series Forecasting}{\href{https://github.com/soyanshu002/Sentiscrapper-Financial-Model}{Github}}
+      \resumeItemListStart
+\resumeItem{Designed a production-ready \textbf{FastAPI} backend powering a \textbf{4-agent AI} architecture, integrating financial, macroeconomic, and social sentiment data through asynchronous ETL workflows and autonomous reasoning.}
+
+\resumeItem{Built a production-grade \textbf{ML pipeline} leveraging \textbf{VADER}, \textbf{17 technical indicators}, \textbf{KNN Imputation}, and \textbf{Random Forest/LSTM} models to generate recursive \textbf{5-day} stock forecasts and recommendations.}
+
+\resumeItem{Implemented scalable \textbf{RESTful APIs} for real-time inference, automated backtesting with \textbf{MSE, MAE, $R^2$}, and seamless orchestration between AI agents, forecasting models, and portfolio analytics services.}
+\resumeItemListEnd
+
+ \resumeSubheading
+      {Smart Product Pricing Prediction }{Dec 2025}
+{Multimodal ML, LightGBM, TF-IDF, SVD}{\href{https://github.com/soyanshu002/Amazon-ML-Challenge}{GitHub}}
+      \resumeItemListStart
+            \resumeItem{Designed a scalable \textbf{multimodal ML pipeline} processing \textbf{75k+ products}, combining textual metadata, \textbf{CLIP/CNN image embeddings}, and structured attributes for accurate price prediction.}
+
+            \resumeItem{Engineered semantic feature representations using \textbf{TF-IDF}, \textbf{Truncated SVD}, feature normalization, and multimodal fusion to capture complex relationships between product descriptions, images, and pricing.}
+
+            \resumeItem{Optimized a \textbf{LightGBM} regression model through \textbf{SMAPE}-based evaluation, hyperparameter tuning, and cross-validation, enabling scalable, high-accuracy price prediction across diverse product categories.}\\
+      \resumeItemListEnd
+
+    
+    
+  \resumeSubHeadingListEnd
+\vspace{-16pt}
+
+
+
+
+\section{Achievements/Certifications}
+\begin{itemize}[leftmargin=0.35in, itemsep=0pt, label={\tiny$\bullet$}]
+    
+    \item \small\textbf{Supervised Machine Learning} -- Stanford University (Coursera) \hfill \small\textbf{Jan 2024}
+
+    \item \small\textbf{Advanced Learning Algorithms} -- Stanford University (Coursera) \hfill \small\textbf{May 2024}
+    
+\end{itemize}
+   
+\vspace{-16pt}
+%
+%-----------PROGRAMMING SKILLS-----------
+\section{Technical Skills}
+ \begin{itemize}[leftmargin=0.35in, itemsep=0pt, label={\tiny$\bullet$}]
+     \item \textbf{Languages}{: Python, C, C++}
+     \item \textbf{Machine Learning \& Data}{: TensorFlow, Scikit-learn, OpenCV, YOLO, NumPy, Pandas}
+     \item \textbf{Backend \& Databases}{: FastAPI, REST APIs, MySQL, MongoDB, Firestore, Supabase}
+     \item \textbf{Developer Tools}{: Git, Docker, VS Code, Jupyter Notebook, Google Collab }
+     
+ \end{itemize}
+ \vspace{-16pt}
+
+
+%-----------INVOLVEMENT---------------
+\section{Extracurricular Activities}
+    \resumeSubHeadingListStart
+        \resumeSubheading{College Entrepreneurship Summit }{February 2025} {Co-Convenor}{}
+            \resumeItemListStart
+                \resumeItem{Led a 3-tier, 80+ member organizing team to execute a 3-day national summit with 1000+ attendees, overseeing speaker outreach, sponsorships, logistics, and 15+ sessions including startup competitions.}
+                
+            \resumeItemListEnd
+        
+        
+    \resumeSubHeadingListEnd
+
+
+\end{document}
+
+
