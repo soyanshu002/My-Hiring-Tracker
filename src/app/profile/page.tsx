@@ -609,14 +609,65 @@ export default function ProfilePage() {
       >
         <div className="space-y-4">
           <div className="space-y-2">
-            <h3 className="text-xs font-bold uppercase tracking-wide text-neutral-400">
-              Professional Experience
-            </h3>
-            {draft.experience.map((exp) => (
+            <div className="flex items-center justify-between">
+              <h3 className="text-xs font-bold uppercase tracking-wide text-neutral-400">
+                Professional Experience
+              </h3>
+              <button
+                type="button"
+                onClick={() =>
+                  setDraft({
+                    ...draft,
+                    experience: [
+                      ...draft.experience,
+                      {
+                        id: `exp-${Date.now()}`,
+                        organization: "",
+                        location: "",
+                        role: "",
+                        dateRange: "",
+                        subProjects: [
+                          {
+                            id: `sub-${Date.now()}`,
+                            title: "",
+                            techStack: "",
+                            dateRange: "",
+                            bullets: [""],
+                          },
+                        ],
+                      },
+                    ],
+                  })
+                }
+                className="text-xs font-semibold text-brand-500"
+              >
+                + Add Role
+              </button>
+            </div>
+            {draft.experience.map((exp, eIdx) => (
               <div
                 key={exp.id}
-                className="space-y-2 rounded-xl border border-neutral-800 p-3 dark:border-neutral-800"
+                className="space-y-2.5 rounded-xl border border-neutral-200 p-3 dark:border-neutral-800"
               >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-semibold text-neutral-500 dark:text-neutral-400">
+                    Experience #{eIdx + 1}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setDraft({
+                        ...draft,
+                        experience: draft.experience.filter(
+                          (item) => item.id !== exp.id
+                        ),
+                      })
+                    }
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-500 hover:text-rose-400"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" /> Remove Role
+                  </button>
+                </div>
                 <input
                   type="text"
                   value={exp.organization}
@@ -633,7 +684,7 @@ export default function ProfilePage() {
                   placeholder="Organization"
                   className="min-h-[40px] w-full rounded-xl border border-neutral-300 bg-transparent px-3 text-sm font-semibold dark:border-neutral-700"
                 />
-                <div className="grid gap-2 sm:grid-cols-2">
+                <div className="grid gap-2 sm:grid-cols-3">
                   <input
                     type="text"
                     value={exp.role}
@@ -666,11 +717,303 @@ export default function ProfilePage() {
                     placeholder="Location"
                     className="min-h-[40px] rounded-xl border border-neutral-300 bg-transparent px-3 text-xs dark:border-neutral-700"
                   />
+                  <div className="flex gap-1">
+                    <input
+                      type="text"
+                      value={exp.dateRange}
+                      onChange={(e) =>
+                        setDraft({
+                          ...draft,
+                          experience: draft.experience.map((item) =>
+                            item.id === exp.id
+                              ? { ...item, dateRange: e.target.value }
+                              : item
+                          ),
+                        })
+                      }
+                      placeholder="Role Timeline (e.g. May 2025 - Jul 2025)"
+                      className="min-h-[40px] flex-1 rounded-xl border border-neutral-300 bg-transparent px-3 text-xs dark:border-neutral-700"
+                    />
+                    {exp.dateRange && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setDraft({
+                            ...draft,
+                            experience: draft.experience.map((item) =>
+                              item.id === exp.id
+                                ? { ...item, dateRange: "" }
+                                : item
+                            ),
+                          })
+                        }
+                        aria-label="Clear role timeline"
+                        className="flex h-[40px] w-[36px] shrink-0 items-center justify-center rounded-xl border border-neutral-300 text-rose-500 hover:bg-rose-500/10 dark:border-neutral-700"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    )}
+                  </div>
                 </div>
-                <p className="text-[11px] text-neutral-400">
-                  {exp.subProjects.length} sub-project(s) linked in resume
-                  template
-                </p>
+
+                {/* Sub-projects / Bullet Groups */}
+                <div className="space-y-2 border-t border-neutral-200 pt-2 dark:border-neutral-800">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-semibold text-neutral-500 dark:text-neutral-400">
+                      Sub-Projects / Work Details ({exp.subProjects.length})
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setDraft({
+                          ...draft,
+                          experience: draft.experience.map((item) =>
+                            item.id === exp.id
+                              ? {
+                                  ...item,
+                                  subProjects: [
+                                    ...item.subProjects,
+                                    {
+                                      id: `sub-${Date.now()}`,
+                                      title: "",
+                                      techStack: "",
+                                      dateRange: "",
+                                      bullets: [""],
+                                    },
+                                  ],
+                                }
+                              : item
+                          ),
+                        })
+                      }
+                      className="text-[11px] font-semibold text-brand-500"
+                    >
+                      + Add Sub-Project
+                    </button>
+                  </div>
+
+                  {exp.subProjects.map((sub) => (
+                    <div
+                      key={sub.id}
+                      className="space-y-2 rounded-xl border border-neutral-200 bg-neutral-50 p-2.5 dark:border-neutral-800 dark:bg-black"
+                    >
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="text"
+                          value={sub.title}
+                          onChange={(e) =>
+                            setDraft({
+                              ...draft,
+                              experience: draft.experience.map((item) =>
+                                item.id === exp.id
+                                  ? {
+                                      ...item,
+                                      subProjects: item.subProjects.map((sp) =>
+                                        sp.id === sub.id
+                                          ? { ...sp, title: e.target.value }
+                                          : sp
+                                      ),
+                                    }
+                                  : item
+                              ),
+                            })
+                          }
+                          placeholder="Sub-project title (optional)"
+                          className="min-h-[36px] flex-1 rounded-lg border border-neutral-300 bg-white px-2.5 text-xs font-semibold dark:border-neutral-700 dark:bg-neutral-950"
+                        />
+                        <div className="flex flex-1 gap-1">
+                          <input
+                            type="text"
+                            value={sub.dateRange}
+                            onChange={(e) =>
+                              setDraft({
+                                ...draft,
+                                experience: draft.experience.map((item) =>
+                                  item.id === exp.id
+                                    ? {
+                                        ...item,
+                                        subProjects: item.subProjects.map(
+                                          (sp) =>
+                                            sp.id === sub.id
+                                              ? {
+                                                  ...sp,
+                                                  dateRange: e.target.value,
+                                                }
+                                              : sp
+                                        ),
+                                      }
+                                    : item
+                                ),
+                              })
+                            }
+                            placeholder="Sub-project timeline (optional)"
+                            className="min-h-[36px] flex-1 rounded-lg border border-neutral-300 bg-white px-2.5 text-xs dark:border-neutral-700 dark:bg-neutral-950"
+                          />
+                          {sub.dateRange && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setDraft({
+                                  ...draft,
+                                  experience: draft.experience.map((item) =>
+                                    item.id === exp.id
+                                      ? {
+                                          ...item,
+                                          subProjects: item.subProjects.map(
+                                            (sp) =>
+                                              sp.id === sub.id
+                                                ? { ...sp, dateRange: "" }
+                                                : sp
+                                          ),
+                                        }
+                                      : item
+                                  ),
+                                })
+                              }
+                              aria-label="Clear sub-project timeline"
+                              className="flex h-[36px] w-[32px] shrink-0 items-center justify-center rounded-lg border border-neutral-300 text-rose-500 hover:bg-rose-500/10 dark:border-neutral-700"
+                            >
+                              <X className="h-3.5 w-3.5" />
+                            </button>
+                          )}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setDraft({
+                              ...draft,
+                              experience: draft.experience.map((item) =>
+                                item.id === exp.id
+                                  ? {
+                                      ...item,
+                                      subProjects: item.subProjects.filter(
+                                        (sp) => sp.id !== sub.id
+                                      ),
+                                    }
+                                  : item
+                              ),
+                            })
+                          }
+                          aria-label="Delete sub-project"
+                          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-rose-500 hover:bg-rose-500/10"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                      <input
+                        type="text"
+                        value={sub.techStack}
+                        onChange={(e) =>
+                          setDraft({
+                            ...draft,
+                            experience: draft.experience.map((item) =>
+                              item.id === exp.id
+                                ? {
+                                    ...item,
+                                    subProjects: item.subProjects.map((sp) =>
+                                      sp.id === sub.id
+                                        ? { ...sp, techStack: e.target.value }
+                                        : sp
+                                    ),
+                                  }
+                                : item
+                            ),
+                          })
+                        }
+                        placeholder="Tech stack (optional)"
+                        className="min-h-[34px] w-full rounded-lg border border-neutral-300 bg-white px-2.5 text-xs dark:border-neutral-700 dark:bg-neutral-950"
+                      />
+                      {sub.bullets.map((bullet, bIdx) => (
+                        <div key={bIdx} className="flex gap-1.5">
+                          <textarea
+                            rows={2}
+                            value={bullet}
+                            onChange={(e) =>
+                              setDraft({
+                                ...draft,
+                                experience: draft.experience.map((item) =>
+                                  item.id === exp.id
+                                    ? {
+                                        ...item,
+                                        subProjects: item.subProjects.map(
+                                          (sp) =>
+                                            sp.id === sub.id
+                                              ? {
+                                                  ...sp,
+                                                  bullets: sp.bullets.map(
+                                                    (oldB, i) =>
+                                                      i === bIdx
+                                                        ? e.target.value
+                                                        : oldB
+                                                  ),
+                                                }
+                                              : sp
+                                        ),
+                                      }
+                                    : item
+                                ),
+                              })
+                            }
+                            className="flex-1 rounded-lg border border-neutral-300 bg-white p-2 text-xs dark:border-neutral-700 dark:bg-neutral-950"
+                          />
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setDraft({
+                                ...draft,
+                                experience: draft.experience.map((item) =>
+                                  item.id === exp.id
+                                    ? {
+                                        ...item,
+                                        subProjects: item.subProjects.map(
+                                          (sp) =>
+                                            sp.id === sub.id
+                                              ? {
+                                                  ...sp,
+                                                  bullets: sp.bullets.filter(
+                                                    (_, i) => i !== bIdx
+                                                  ),
+                                                }
+                                              : sp
+                                        ),
+                                      }
+                                    : item
+                                ),
+                              })
+                            }
+                            aria-label="Delete experience bullet"
+                            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-rose-500 hover:bg-rose-500/10"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      ))}
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setDraft({
+                            ...draft,
+                            experience: draft.experience.map((item) =>
+                              item.id === exp.id
+                                ? {
+                                    ...item,
+                                    subProjects: item.subProjects.map((sp) =>
+                                      sp.id === sub.id
+                                        ? { ...sp, bullets: [...sp.bullets, ""] }
+                                        : sp
+                                    ),
+                                  }
+                                : item
+                            ),
+                          })
+                        }
+                        className="text-[11px] font-semibold text-brand-500"
+                      >
+                        + Add Bullet
+                      </button>
+                    </div>
+                  ))}
+                </div>
               </div>
             ))}
           </div>

@@ -77,9 +77,9 @@ export function buildProfileAndProjectsFromParsed(
             ? [
                 {
                   id: `sub-${Date.now()}-${idx}-0`,
-                  title: exp.role || "Key Contributions",
+                  title: "",
                   techStack: "",
-                  dateRange: exp.dateRange || "",
+                  dateRange: "",
                   bullets: flatBullets,
                 },
               ]

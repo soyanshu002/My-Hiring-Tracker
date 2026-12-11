@@ -24,6 +24,7 @@ import {
   isGeminiModelNotFoundError,
 } from "@/lib/ai/models";
 import {
+  ProfileSchema,
   ResumeParseOutputSchema,
   ResumeVersionSchema,
 } from "@/lib/schemas";
@@ -370,6 +371,10 @@ Short Bullets:
     expect(built.profile.email).toBe("sahoo@example.com");
     expect(built.profile.experience).toHaveLength(1);
     expect(built.profile.experience[0].subProjects[0].bullets).toHaveLength(2);
+    // Flat experience bullets must not duplicate role timeline into subProject.dateRange
+    expect(built.profile.experience[0].subProjects[0].dateRange).toBe("");
+    expect(built.profile.experience[0].subProjects[0].title).toBe("");
+    expect(ProfileSchema.safeParse(built.profile).success).toBe(true);
 
     const merged = mergeProfileAndProjects(
       SEED_PROFILE,

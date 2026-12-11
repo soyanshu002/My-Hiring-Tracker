@@ -4,10 +4,12 @@ import { generateStructuredJson, isGeminiConfigured } from "@/lib/ai/gemini";
 import { fitResumeToOnePage } from "@/lib/resume/fit-check";
 import {
   assembleTailoredResume,
+  buildBulletEmphasisInstruction,
   fallbackTailorResume,
 } from "@/lib/resume/generator";
 import {
   AiResumeTailorOutputSchema,
+  BulletEmphasisSchema,
   ProfileSchema,
   ProjectSchema,
   ResumeSectionKeySchema,
@@ -29,7 +31,7 @@ const RequestSchema = z.object({
   includeExperience: z.boolean().default(true),
   includeLeadership: z.boolean().default(true),
   includeAchievements: z.boolean().default(false),
-  bulletStyle: z.enum(["auto", "technical", "impact", "short"]).default("auto"),
+  bulletStyle: BulletEmphasisSchema.default("auto"),
   allowDemoFallback: z.boolean().optional().default(false),
 });
 
@@ -104,6 +106,7 @@ export async function POST(request: Request) {
     const prompt = `Target Company: ${req.company}
 Target Role: ${req.role}
 Preferred Bullet Style: ${req.bulletStyle}
+Length & Emphasis Requirement: ${buildBulletEmphasisInstruction(req.bulletStyle)}
 
 JOB DESCRIPTION:
 ${req.jdText.slice(0, 6000)}

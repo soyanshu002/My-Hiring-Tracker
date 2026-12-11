@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useEffect, useMemo, useState } from "react";
+import React, { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
@@ -15,7 +15,9 @@ import {
   Pencil,
   Save,
   Sparkles,
+  Undo2,
   Wand2,
+  X,
 } from "lucide-react";
 import { useApp } from "@/components/AppProvider";
 import { ReorderableProjectsList } from "@/components/projects/ReorderableProjectsList";
@@ -31,7 +33,10 @@ import {
 } from "@/lib/resume/client-pdf";
 import { fitResumeToOnePage } from "@/lib/resume/fit-check";
 import {
+  BULLET_EMPHASIS_OPTIONS,
+  applyBulletEmphasisFromBank,
   assembleTailoredResume,
+  buildBulletEmphasisInstruction,
   fallbackTailorResume,
 } from "@/lib/resume/generator";
 import {
@@ -48,6 +53,7 @@ import {
 } from "@/lib/resume/suggestions";
 import { AiResumeTailorOutputSchema } from "@/lib/schemas";
 import type {
+  BulletEmphasis,
   Project,
   ResumeTemplateId,
   ResumeVersion,
@@ -108,16 +114,17 @@ function ResumeBuilderInner() {
 
   const [suggestions, setSuggestions] =
     useState<PreGenerationSuggestions | null>(null);
+  const [deletedSuggestedSkillCount, setDeletedSuggestedSkillCount] =
+    useState(0);
   const [templateId, setTemplateId] = useState<ResumeTemplateId>("template_1");
-  const [bulletStyle, setBulletStyle] = useState<
-    "auto" | "technical" | "impact" | "short"
-  >("auto");
+  const [bulletStyle, setBulletStyle] = useState<BulletEmphasis>("auto");
   const [includeEducation, setIncludeEducation] = useState(true);
   const [includeExperience, setIncludeExperience] = useState(true);
   const [includeLeadership, setIncludeLeadership] = useState(true);
   const [includeAchievements, setIncludeAchievements] = useState(true);
 
   const [generating, setGenerating] = useState(false);
+  const [retailoring, setRetailoring] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -147,6 +154,65 @@ function ResumeBuilderInner() {
   const [copiedType, setCopiedType] = useState<"email" | "linkedin" | null>(
     null
   );
+  const [undoStack, setUndoStack] = useState<
+    Array<{ content: TailoredResumeContent; label: string }>
+  >([]);
+  const lastTypingUndoAtRef = useRef<number>(0);
+
+  function pushUndoSnapshot(snapshot: TailoredResumeContent, label: string) {
+    setUndoStack((prev) => [
+      ...prev.slice(-29),
+      { content: structuredClone(snapshot), label },
+    ]);
+  }
+
+  function updateResumeContentWithHistory(
+    next: TailoredResumeContent,
+    historyLabel?: string
+  ) {
+    if (resumeContent) {
+      if (historyLabel) {
+        pushUndoSnapshot(resumeContent, historyLabel);
+        lastTypingUndoAtRef.current = 0;
+      } else {
+        const now = Date.now();
+        if (now - lastTypingUndoAtRef.current > 1500) {
+          pushUndoSnapshot(resumeContent, "Text edit");
+          lastTypingUndoAtRef.current = now;
+        }
+      }
+    }
+    if (compiledPdfUrl) {
+      URL.revokeObjectURL(compiledPdfUrl);
+      setCompiledPdfUrl(null);
+    }
+    setResumeContent(next);
+  }
+
+  function handleUndoEdit() {
+    if (undoStack.length === 0) return;
+    const prev = undoStack[undoStack.length - 1];
+    setUndoStack((s) => s.slice(0, -1));
+    lastTypingUndoAtRef.current = 0;
+    if (compiledPdfUrl) {
+      URL.revokeObjectURL(compiledPdfUrl);
+      setCompiledPdfUrl(null);
+    }
+    setResumeContent(prev.content);
+    setTemplateId(prev.content.templateId ?? "template_1");
+    if (prev.content.bulletStyle) {
+      setBulletStyle(prev.content.bulletStyle);
+    }
+    setIncludeEducation(prev.content.education.length > 0);
+    setIncludeExperience(prev.content.experience.length > 0);
+    setIncludeLeadership(prev.content.leadership.length > 0);
+    setIncludeAchievements(
+      prev.content.achievements.length > 0 ||
+        prev.content.certifications.length > 0
+    );
+    setActiveProjectIds(prev.content.projects.map((p) => p.projectId));
+    setSavedNotice(`Undid "${prev.label}" and restored deleted changes.`);
+  }
 
   useEffect(() => {
     if (db && app && !suggestions && activeProjectIds !== null) {
@@ -171,6 +237,9 @@ function ResumeBuilderInner() {
     if (existingVersion && !resumeContent) {
       setResumeContent(existingVersion.generatedContent);
       setTemplateId(existingVersion.generatedContent.templateId ?? "template_1");
+      if (existingVersion.generatedContent.bulletStyle) {
+        setBulletStyle(existingVersion.generatedContent.bulletStyle);
+      }
       setCoverNoteEmail(existingVersion.coverNoteEmail ?? "");
       setCoverNoteLinkedIn(existingVersion.coverNoteLinkedIn ?? "");
       setBuilderStep("preview");
@@ -221,6 +290,42 @@ function ResumeBuilderInner() {
         ),
       };
     });
+  }
+
+  function deleteSuggestedSkill(groupId: string, skillName: string) {
+    setSuggestions((prev) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        skillGroups: prev.skillGroups
+          .map((g) =>
+            g.id === groupId
+              ? {
+                  ...g,
+                  items: g.items.filter((item) => item.name !== skillName),
+                }
+              : g
+          )
+          .filter((g) => g.items.length > 0),
+      };
+    });
+    setDeletedSuggestedSkillCount((c) => c + 1);
+  }
+
+  function restoreSuggestedSkills() {
+    if (!db || !app) return;
+    const rebuilt = buildPreGenerationSuggestions(
+      db.profile,
+      selectedProjects,
+      analysis,
+      app.jdText
+    );
+    setSuggestions((prev) =>
+      prev
+        ? { ...prev, skillGroups: rebuilt.skillGroups }
+        : rebuilt
+    );
+    setDeletedSuggestedSkillCount(0);
   }
 
   function toggleCoursework(name: string) {
@@ -293,6 +398,7 @@ function ResumeBuilderInner() {
           setCompiledPdfUrl(null);
         }
         setResumeContent(fitted);
+        setUndoStack([]);
         setCoverNoteEmail(emailNote);
         setCoverNoteLinkedIn(linkedinNote);
         setBuilderStep("preview");
@@ -369,7 +475,7 @@ function ResumeBuilderInner() {
       const aiOutput = await runBrowserGeminiStructured({
         systemInstruction:
           "You tailor resume project bullets and short cover notes strictly from the provided Project Bank and Profile. NEVER invent metrics, tools, employers, or dates. Return JSON matching { projects: [{ projectId, bullets }], coverNoteEmail, coverNoteLinkedIn }.",
-        prompt: `Company: ${app.company}\nRole: ${app.role}\nStyle: ${bulletStyle}\nJD:\n${app.jdText.slice(0, 6000)}\n\nPROFILE:\n${JSON.stringify(
+        prompt: `Company: ${app.company}\nRole: ${app.role}\nPreferred Bullet Style: ${bulletStyle}\nLength & Emphasis Requirement: ${buildBulletEmphasisInstruction(bulletStyle)}\nJD:\n${app.jdText.slice(0, 6000)}\n\nPROFILE:\n${JSON.stringify(
           {
             name: db.profile.name,
             education: db.profile.education,
@@ -495,6 +601,7 @@ function ResumeBuilderInner() {
       templateId: nextTid,
       sectionOrder: nextSectionOrder,
     };
+    pushUndoSnapshot(resumeContent, `Switch template to ${nextTid}`);
     setResumeContent(updated);
     if (compiledPdfUrl) {
       URL.revokeObjectURL(compiledPdfUrl);
@@ -503,6 +610,221 @@ function ResumeBuilderInner() {
     await persistVersion(updated);
     if (viewTab === "pdf") {
       await handlePreviewRealPdf(updated);
+    }
+  }
+
+  async function handleSwitchBulletStyleInPreview(nextStyle: BulletEmphasis) {
+    if (!resumeContent || !db) return;
+    setBulletStyle(nextStyle);
+    setExportError(null);
+
+    let updated: TailoredResumeContent;
+    if (nextStyle === "auto") {
+      updated = {
+        ...resumeContent,
+        bulletStyle: "auto",
+      };
+    } else {
+      updated = applyBulletEmphasisFromBank(
+        resumeContent,
+        db.projects,
+        nextStyle
+      );
+    }
+
+    pushUndoSnapshot(resumeContent, `Change emphasis to ${nextStyle}`);
+    setResumeContent(updated);
+    if (compiledPdfUrl) {
+      URL.revokeObjectURL(compiledPdfUrl);
+      setCompiledPdfUrl(null);
+    }
+    await persistVersion(updated);
+    if (nextStyle === "auto") {
+      setSavedNotice(
+        'Switched Bullet Emphasis to Auto-Tailored. Tap "Re-tailor" to rewrite bullets for the JD.'
+      );
+    } else {
+      const label =
+        BULLET_EMPHASIS_OPTIONS.find((o) => o.value === nextStyle)?.shortLabel ??
+        nextStyle;
+      setSavedNotice(
+        `Applied ${label} bullet lengths from Project Bank and fitted to 1 page.`
+      );
+    }
+    if (viewTab === "pdf") {
+      await handlePreviewRealPdf(updated);
+    }
+  }
+
+  async function handleRetailorBullets(styleOverride?: BulletEmphasis) {
+    if (!resumeContent || !db || !app) return;
+    const targetStyle = styleOverride ?? bulletStyle;
+    setBulletStyle(targetStyle);
+    setRetailoring(true);
+    setExportError(null);
+    setSavedNotice(null);
+
+    try {
+      const byId = new Map(db.projects.map((p) => [p.id, p]));
+      const activeBankProjects = resumeContent.projects
+        .map((rp) => {
+          const bank = byId.get(rp.projectId);
+          if (bank) return bank;
+          // Preserve custom resume project if it isn't in the bank
+          const fallbackProject: Project = {
+            id: rp.projectId,
+            order: 0,
+            title: rp.title,
+            category: rp.category,
+            summary: rp.bullets[0] ?? rp.title,
+            problem: "",
+            myRole: "",
+            tools: rp.toolsLine
+              .split(",")
+              .map((t) => t.trim())
+              .filter(Boolean),
+            duration: rp.duration,
+            results: "",
+            links: rp.linkUrl ? [{ label: "Link", url: rp.linkUrl }] : [],
+            bullets: {
+              technical: [...rp.bullets],
+              impact: [...rp.bullets],
+              short: rp.bullets.slice(0, 2),
+            },
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+          };
+          return fallbackProject;
+        });
+
+      let aiProjects: Array<{ projectId: string; bullets: string[] }> | null =
+        null;
+
+      // 1) Try Next.js API route if available
+      try {
+        const res = await fetch("/api/ai/generate-resume", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            templateId: resumeContent.templateId,
+            sectionOrder: resumeContent.sectionOrder,
+            company: app.company,
+            role: app.role,
+            jdText: app.jdText || `${app.role} at ${app.company}`,
+            profile: db.profile,
+            selectedProjects: activeBankProjects,
+            chosenSkillGroups: resumeContent.skills,
+            chosenCoursework: resumeContent.relevantCoursework,
+            includeEducation: resumeContent.education.length > 0,
+            includeExperience: resumeContent.experience.length > 0,
+            includeLeadership: resumeContent.leadership.length > 0,
+            includeAchievements:
+              resumeContent.achievements.length > 0 ||
+              resumeContent.certifications.length > 0,
+            bulletStyle: targetStyle,
+            allowDemoFallback: false,
+          }),
+        });
+        if (res.status !== 404 && res.status !== 405) {
+          const data = (await res.json()) as {
+            resumeContent?: TailoredResumeContent;
+            error?: string;
+            code?: string;
+          };
+          if (res.ok && data.resumeContent) {
+            aiProjects = data.resumeContent.projects.map((p) => ({
+              projectId: p.projectId,
+              bullets: p.bullets,
+            }));
+          } else if (data.code !== "MISSING_GEMINI_KEY") {
+            throw new Error(data.error || "Failed to re-tailor bullets");
+          }
+        }
+      } catch (err) {
+        if (
+          err instanceof Error &&
+          !err.message.includes("Failed to fetch") &&
+          !err.message.includes("Unexpected")
+        ) {
+          throw err;
+        }
+      }
+
+      // 2) Client Gemini/Groq fallback for static Firebase Hosting
+      if (!aiProjects) {
+        if (!hasClientAiKey()) {
+          const offlineUpdated = applyBulletEmphasisFromBank(
+            resumeContent,
+            db.projects,
+            targetStyle
+          );
+          pushUndoSnapshot(resumeContent, `Re-tailor bullets (${targetStyle})`);
+          setResumeContent(offlineUpdated);
+          if (compiledPdfUrl) {
+            URL.revokeObjectURL(compiledPdfUrl);
+            setCompiledPdfUrl(null);
+          }
+          await persistVersion(offlineUpdated);
+          setSavedNotice(
+            `Applied ${targetStyle} bullets from Project Bank (add a Gemini/Groq key in Profile for AI re-writing).`
+          );
+          if (viewTab === "pdf") {
+            await handlePreviewRealPdf(offlineUpdated);
+          }
+          return;
+        }
+
+        const aiOutput = await runBrowserGeminiStructured({
+          systemInstruction:
+            "You tailor resume project bullets strictly from the provided Project Bank and Profile. NEVER invent metrics, tools, employers, or dates. Return JSON matching { projects: [{ projectId, bullets }], coverNoteEmail, coverNoteLinkedIn }.",
+          prompt: `Company: ${app.company}\nRole: ${app.role}\nPreferred Bullet Style: ${targetStyle}\nLength & Emphasis Requirement: ${buildBulletEmphasisInstruction(targetStyle)}\nJD:\n${app.jdText.slice(0, 6000)}\n\nPROFILE:\n${JSON.stringify(
+            {
+              name: db.profile.name,
+              education: db.profile.education,
+              skills: resumeContent.skills,
+              coursework: resumeContent.relevantCoursework,
+            }
+          )}\n\nSELECTED PROJECTS:\n${JSON.stringify(activeBankProjects)}`,
+          schema: AiResumeTailorOutputSchema,
+        });
+        aiProjects = aiOutput.projects;
+      }
+
+      const bulletsById = new Map(
+        aiProjects.map((p) => [p.projectId, p.bullets])
+      );
+      const merged: TailoredResumeContent = {
+        ...structuredClone(resumeContent),
+        bulletStyle: targetStyle,
+        projects: resumeContent.projects.map((rp) => ({
+          ...rp,
+          bullets: bulletsById.get(rp.projectId) ?? rp.bullets,
+        })),
+        fitMeta: {
+          ...resumeContent.fitMeta,
+          droppedBullets: [],
+        },
+      };
+      const fitted = fitResumeToOnePage(merged).fittedContent;
+      pushUndoSnapshot(resumeContent, `Re-tailor bullets (${targetStyle})`);
+      setResumeContent(fitted);
+      if (compiledPdfUrl) {
+        URL.revokeObjectURL(compiledPdfUrl);
+        setCompiledPdfUrl(null);
+      }
+      await persistVersion(fitted);
+      setSavedNotice(
+        `Re-tailored project descriptions (${targetStyle}) & fitted to 1 page.`
+      );
+      if (viewTab === "pdf") {
+        await handlePreviewRealPdf(fitted);
+      }
+    } catch (err) {
+      setExportError(
+        err instanceof Error ? err.message : "Failed to re-tailor bullets"
+      );
+    } finally {
+      setRetailoring(false);
     }
   }
 
@@ -643,9 +965,21 @@ function ResumeBuilderInner() {
 
           {/* Suggested Technical Skills */}
           <div className="space-y-2.5">
-            <h2 className="text-xs font-bold uppercase tracking-wide text-neutral-400">
-              Suggested Technical Skills (JD matches first)
-            </h2>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-xs font-bold uppercase tracking-wide text-neutral-400">
+                Suggested Technical Skills (JD matches first)
+              </h2>
+              {deletedSuggestedSkillCount > 0 && (
+                <button
+                  type="button"
+                  onClick={restoreSuggestedSkills}
+                  className="text-[11px] font-semibold text-brand-500 hover:underline dark:text-brand-300"
+                >
+                  Restore {deletedSuggestedSkillCount} deleted skill
+                  {deletedSuggestedSkillCount === 1 ? "" : "s"}
+                </button>
+              )}
+            </div>
             {suggestions.skillGroups.map((group) => (
               <div
                 key={group.id}
@@ -654,26 +988,45 @@ function ResumeBuilderInner() {
                 <p className="mb-2 text-xs font-bold">{group.category}</p>
                 <div className="flex flex-wrap gap-1.5">
                   {group.items.map((item) => (
-                    <button
+                    <div
                       key={item.name}
-                      type="button"
-                      onClick={() => toggleSkill(group.id, item.name)}
-                      className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-full px-3 text-xs font-medium transition ${
+                      className={`inline-flex min-h-[34px] items-center overflow-hidden rounded-full text-xs font-medium transition ${
                         item.selected
                           ? item.matchedToJd
                             ? "bg-brand-600 text-white"
                             : "bg-neutral-700 text-white"
-                          : "border border-neutral-300 text-neutral-500 opacity-60 dark:border-neutral-700 dark:text-neutral-400"
+                          : "border border-neutral-300 text-neutral-500 opacity-75 dark:border-neutral-700 dark:text-neutral-400"
                       }`}
                     >
-                      {item.selected && <Check className="h-3 w-3" />}
-                      <span>{item.name}</span>
-                      {item.matchedToJd && (
-                        <span className="rounded bg-white/20 px-1 text-[9px] uppercase">
-                          JD
-                        </span>
-                      )}
-                    </button>
+                      <button
+                        type="button"
+                        onClick={() => toggleSkill(group.id, item.name)}
+                        className="inline-flex min-h-[34px] items-center gap-1.5 pl-3 pr-2"
+                      >
+                        {item.selected && <Check className="h-3 w-3" />}
+                        <span>{item.name}</span>
+                        {item.matchedToJd && (
+                          <span className="rounded bg-white/20 px-1 text-[9px] uppercase">
+                            JD
+                          </span>
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          deleteSuggestedSkill(group.id, item.name)
+                        }
+                        aria-label={`Delete ${item.name}`}
+                        title={`Delete ${item.name}`}
+                        className={`inline-flex min-h-[34px] items-center justify-center px-2 transition ${
+                          item.selected
+                            ? "border-l border-white/20 hover:bg-rose-600 hover:text-white"
+                            : "border-l border-neutral-300 text-neutral-500 hover:bg-rose-500/15 hover:text-rose-500 dark:border-neutral-700 dark:hover:text-rose-400"
+                        }`}
+                      >
+                        <X className="h-3 w-3" />
+                      </button>
+                    </div>
                   ))}
                 </div>
               </div>
@@ -777,16 +1130,15 @@ function ResumeBuilderInner() {
               <select
                 value={bulletStyle}
                 onChange={(e) =>
-                  setBulletStyle(
-                    e.target.value as "auto" | "technical" | "impact" | "short"
-                  )
+                  setBulletStyle(e.target.value as BulletEmphasis)
                 }
                 className="min-h-[42px] w-full rounded-xl border border-neutral-300 bg-white px-3 text-xs dark:border-neutral-700 dark:bg-black"
               >
-                <option value="auto">Auto-Tailored to JD</option>
-                <option value="impact">Impact-Focused</option>
-                <option value="technical">Technical Deep-Dive</option>
-                <option value="short">Short (Compact 1-Page)</option>
+                {BULLET_EMPHASIS_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
               </select>
             </div>
 
@@ -948,6 +1300,42 @@ function ResumeBuilderInner() {
               </select>
 
               <select
+                value={resumeContent.bulletStyle ?? bulletStyle}
+                onChange={(e) =>
+                  void handleSwitchBulletStyleInPreview(
+                    e.target.value as BulletEmphasis
+                  )
+                }
+                aria-label="Bullet Emphasis"
+                className="min-h-[42px] rounded-xl border border-neutral-300 bg-white px-2.5 text-xs font-medium dark:border-neutral-700 dark:bg-neutral-950"
+              >
+                {BULLET_EMPHASIS_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    Emphasis: {opt.shortLabel}
+                  </option>
+                ))}
+              </select>
+
+              <button
+                type="button"
+                disabled={retailoring}
+                onClick={() => void handleRetailorBullets()}
+                className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-brand-500/40 bg-brand-600/10 px-3 text-xs font-semibold text-brand-500 hover:bg-brand-600/20 disabled:opacity-50 dark:text-brand-300"
+              >
+                {retailoring ? (
+                  <>
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    Re-tailoring...
+                  </>
+                ) : (
+                  <>
+                    <Sparkles className="h-3.5 w-3.5" />
+                    Re-tailor
+                  </>
+                )}
+              </button>
+
+              <select
                 value={density}
                 onChange={(e) =>
                   setDensity(
@@ -966,6 +1354,18 @@ function ResumeBuilderInner() {
                 <option value="relaxed">Relaxed Fill</option>
                 <option value="compact">Compact Fit</option>
               </select>
+
+              {undoStack.length > 0 && (
+                <button
+                  type="button"
+                  onClick={handleUndoEdit}
+                  title={`Undo: ${undoStack[undoStack.length - 1]?.label ?? ""}`}
+                  className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-brand-500/40 bg-brand-600/10 px-3 text-xs font-semibold text-brand-600 hover:bg-brand-600/20 dark:text-brand-300"
+                >
+                  <Undo2 className="h-3.5 w-3.5" />
+                  Undo ({undoStack.length})
+                </button>
+              )}
 
               <button
                 type="button"
@@ -1029,8 +1429,14 @@ function ResumeBuilderInner() {
               </p>
               <ResumePreviewSheet
                 content={resumeContent}
-                onChange={setResumeContent}
+                onChange={updateResumeContentWithHistory}
                 editable
+                analysis={analysis}
+                jdText={app.jdText}
+                onSwitchToShort={() =>
+                  void handleSwitchBulletStyleInPreview("short")
+                }
+                onOpenEdit={() => setViewTab("edit")}
               />
             </div>
           )}
@@ -1065,7 +1471,20 @@ function ResumeBuilderInner() {
               content={resumeContent}
               profile={db.profile}
               availableProjects={db.projects}
-              onChange={setResumeContent}
+              analysis={analysis}
+              jdText={app.jdText}
+              bulletStyle={resumeContent.bulletStyle ?? bulletStyle}
+              onChangeBulletStyle={handleSwitchBulletStyleInPreview}
+              onRetailorBullets={handleRetailorBullets}
+              retailoring={retailoring}
+              canUndo={undoStack.length > 0}
+              undoCount={undoStack.length}
+              lastUndoLabel={undoStack[undoStack.length - 1]?.label}
+              onUndo={handleUndoEdit}
+              onSave={() => void persistVersion()}
+              saving={saving}
+              savedNotice={savedNotice}
+              onChange={updateResumeContentWithHistory}
               onSyncSectionToggles={(toggles) => {
                 if (typeof toggles.includeEducation === "boolean") {
                   setIncludeEducation(toggles.includeEducation);

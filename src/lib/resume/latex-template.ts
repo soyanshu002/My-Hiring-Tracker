@@ -171,8 +171,8 @@ function buildTemplate1Latex(
     "}",
     "\\newcommand{\\EntrySub}[3]{",
     "\\begin{tabularx}{\\textwidth}{@{}>{\\raggedright\\arraybackslash}X r@{}}",
-    "\\textbf{#1} & \\textbf{#3} \\\\",
-    "\\small\\textcolor{black!100!black}{#2} & \\\\",
+    "\\if\\relax\\detokenize{#1#3}\\relax\\else\\textbf{#1} & \\textbf{#3} \\\\\\fi",
+    "\\if\\relax\\detokenize{#2}\\relax\\else\\small\\textcolor{black!100!black}{#2} & \\\\\\fi",
     "\\end{tabularx}",
     "}",
     "\\newcommand{\\AchRow}[3]{",
@@ -252,12 +252,18 @@ function buildTemplate1Latex(
         );
         if (exp.subProjects.length > 0) {
           exp.subProjects.forEach((sub, sIdx) => {
-            block.push(sIdx === 0 ? "\\vspace{1pt}" : "\\vspace{3pt}");
-            block.push(
-              `\\EntrySub{${escapeTex(sub.title)}}{${escapeTex(sub.techStack)}}{${escapeTex(sub.dateRange)}}`
-            );
+            const hasSubHeader =
+              sub.title.trim().length > 0 ||
+              sub.techStack.trim().length > 0 ||
+              sub.dateRange.trim().length > 0;
+            if (hasSubHeader) {
+              block.push(sIdx === 0 ? "\\vspace{1pt}" : "\\vspace{3pt}");
+              block.push(
+                `\\EntrySub{${escapeTex(sub.title)}}{${escapeTex(sub.techStack)}}{${escapeTex(sub.dateRange)}}`
+              );
+            }
             if (sub.bullets.length > 0) {
-              block.push("\\vspace{-2pt}");
+              block.push(hasSubHeader ? "\\vspace{-2pt}" : "\\vspace{1pt}");
               block.push("\\begin{itemize}");
               sub.bullets.forEach((b) => {
                 if (b.trim()) block.push(`\\item ${escapeTex(b.trim())}`);

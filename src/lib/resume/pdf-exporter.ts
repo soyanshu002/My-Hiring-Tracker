@@ -680,9 +680,13 @@ export async function exportResumeToPdfBytes(
         drawTwoColRow(exp.organization, exp.location, true, false);
         drawTwoColRow(exp.role, exp.dateRange, false, false);
         for (const sub of exp.subProjects) {
-          y -= 2 * sScale;
-          drawTwoColRow(sub.title, sub.dateRange, true, true);
-          if (sub.techStack) {
+          const hasSubTitleOrDate =
+            sub.title.trim().length > 0 || sub.dateRange.trim().length > 0;
+          if (hasSubTitleOrDate) {
+            y -= 2 * sScale;
+            drawTwoColRow(sub.title, sub.dateRange, true, true);
+          }
+          if (sub.techStack.trim()) {
             drawTwoColRow(sub.techStack, "", false, false, smallSize);
           }
           for (const bullet of sub.bullets) {

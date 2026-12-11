@@ -174,6 +174,8 @@ export interface JdAnalysis {
   createdAt: string;
 }
 
+export type BulletEmphasis = "auto" | "technical" | "impact" | "short";
+
 export type ResumeSectionKey =
   | "education"
   | "coursework"
@@ -186,6 +188,7 @@ export type ResumeSectionKey =
 export interface TailoredResumeContent {
   templateId: ResumeTemplateId;
   sectionOrder?: ResumeSectionKey[];
+  bulletStyle?: BulletEmphasis;
   header: {
     name: string;
     email: string;

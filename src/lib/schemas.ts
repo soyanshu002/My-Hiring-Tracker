@@ -14,7 +14,7 @@ export const EducationItemSchema = z.object({
 
 export const ExperienceSubProjectSchema = z.object({
   id: z.string().min(1),
-  title: z.string().min(1),
+  title: z.string().default(""),
   techStack: z.string().default(""),
   dateRange: z.string().default(""),
   bullets: z.array(z.string()).default([]),
@@ -225,9 +225,17 @@ export const ResumeSectionKeySchema = z.enum([
   "skills",
 ]);
 
+export const BulletEmphasisSchema = z.enum([
+  "auto",
+  "technical",
+  "impact",
+  "short",
+]);
+
 export const TailoredResumeContentSchema = z.object({
   templateId: ResumeTemplateIdSchema.default("template_1"),
   sectionOrder: z.array(ResumeSectionKeySchema).optional(),
+  bulletStyle: BulletEmphasisSchema.optional(),
   header: z.object({
     name: z.string().min(1),
     email: z.string().min(1),

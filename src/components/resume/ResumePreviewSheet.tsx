@@ -12,14 +12,23 @@ import {
   Minimize2,
   Phone,
 } from "lucide-react";
+import { OnePageTrimAdvisor } from "@/components/resume/OnePageTrimAdvisor";
 import { fitResumeToOnePage } from "@/lib/resume/fit-check";
 import { resolveSectionOrder } from "@/lib/resume/sections";
-import type { ResumeSectionKey, TailoredResumeContent } from "@/types/models";
+import type {
+  JdAnalysis,
+  ResumeSectionKey,
+  TailoredResumeContent,
+} from "@/types/models";
 
 interface ResumePreviewSheetProps {
   content: TailoredResumeContent;
-  onChange: (next: TailoredResumeContent) => void;
+  onChange: (next: TailoredResumeContent, historyLabel?: string) => void;
   editable?: boolean;
+  analysis?: JdAnalysis | null;
+  jdText?: string;
+  onSwitchToShort?: () => void;
+  onOpenEdit?: () => void;
 }
 
 function formatHandle(url: string): string {
@@ -58,6 +67,10 @@ export function ResumePreviewSheet({
   content,
   onChange,
   editable = true,
+  analysis,
+  jdText,
+  onSwitchToShort,
+  onOpenEdit,
 }: ResumePreviewSheetProps) {
   const sheetRef = useRef<HTMLDivElement>(null);
   const [domOverflow, setDomOverflow] = useState(false);
@@ -88,6 +101,38 @@ export function ResumePreviewSheet({
   ) {
     const next = structuredClone(content);
     next.projects[projIdx][field] = value;
+    onChange(next);
+  }
+
+  function updateExperienceField(
+    expIdx: number,
+    field: "organization" | "location" | "role" | "dateRange",
+    value: string
+  ) {
+    const next = structuredClone(content);
+    next.experience[expIdx][field] = value;
+    onChange(next, `Edit experience ${field}`);
+  }
+
+  function updateSubProjectField(
+    expIdx: number,
+    subIdx: number,
+    field: "title" | "techStack" | "dateRange",
+    value: string
+  ) {
+    const next = structuredClone(content);
+    next.experience[expIdx].subProjects[subIdx][field] = value;
+    onChange(next, `Edit sub-project ${field}`);
+  }
+
+  function updateSubProjectBullet(
+    expIdx: number,
+    subIdx: number,
+    bulletIdx: number,
+    value: string
+  ) {
+    const next = structuredClone(content);
+    next.experience[expIdx].subProjects[subIdx].bullets[bulletIdx] = value;
     onChange(next);
   }
 
@@ -182,18 +227,68 @@ export function ResumePreviewSheet({
               templateId={content.templateId}
             />
             <div className="space-y-1">
-              {content.experience.map((exp) =>
+              {content.experience.map((exp, eIdx) =>
                 isT2 ? (
                   <div key={exp.id}>
                     <div className="flex justify-between gap-4 font-bold">
-                      <span>{exp.role}</span>
-                      <span className="shrink-0 text-[0.95em]">
+                      <span
+                        contentEditable={editable}
+                        suppressContentEditableWarning
+                        onBlur={(e) =>
+                          updateExperienceField(
+                            eIdx,
+                            "role",
+                            e.currentTarget.textContent ?? exp.role
+                          )
+                        }
+                        className="outline-none focus:bg-emerald-50"
+                      >
+                        {exp.role}
+                      </span>
+                      <span
+                        contentEditable={editable}
+                        suppressContentEditableWarning
+                        onBlur={(e) =>
+                          updateExperienceField(
+                            eIdx,
+                            "dateRange",
+                            (e.currentTarget.textContent ?? "").trim()
+                          )
+                        }
+                        className="shrink-0 text-[0.95em] outline-none focus:bg-emerald-50"
+                      >
                         {exp.dateRange || exp.subProjects[0]?.dateRange || ""}
                       </span>
                     </div>
                     <div className="flex justify-between gap-4 italic text-[0.95em]">
-                      <span>{exp.organization}</span>
-                      <span className="shrink-0">{exp.location}</span>
+                      <span
+                        contentEditable={editable}
+                        suppressContentEditableWarning
+                        onBlur={(e) =>
+                          updateExperienceField(
+                            eIdx,
+                            "organization",
+                            e.currentTarget.textContent ?? exp.organization
+                          )
+                        }
+                        className="outline-none focus:bg-emerald-50"
+                      >
+                        {exp.organization}
+                      </span>
+                      <span
+                        contentEditable={editable}
+                        suppressContentEditableWarning
+                        onBlur={(e) =>
+                          updateExperienceField(
+                            eIdx,
+                            "location",
+                            (e.currentTarget.textContent ?? "").trim()
+                          )
+                        }
+                        className="shrink-0 outline-none focus:bg-emerald-50"
+                      >
+                        {exp.location}
+                      </span>
                     </div>
                     <ul className="mt-0.5 list-disc space-y-[1.5px] pl-4 text-[0.95em]">
                       {exp.subProjects
@@ -206,31 +301,148 @@ export function ResumePreviewSheet({
                 ) : (
                   <div key={exp.id}>
                     <div className="flex justify-between gap-4 font-bold">
-                      <span>{exp.organization}</span>
-                      <span className="shrink-0 font-normal">
+                      <span
+                        contentEditable={editable}
+                        suppressContentEditableWarning
+                        onBlur={(e) =>
+                          updateExperienceField(
+                            eIdx,
+                            "organization",
+                            e.currentTarget.textContent ?? exp.organization
+                          )
+                        }
+                        className="outline-none focus:bg-emerald-50"
+                      >
+                        {exp.organization}
+                      </span>
+                      <span
+                        contentEditable={editable}
+                        suppressContentEditableWarning
+                        onBlur={(e) =>
+                          updateExperienceField(
+                            eIdx,
+                            "location",
+                            (e.currentTarget.textContent ?? "").trim()
+                          )
+                        }
+                        className="shrink-0 font-normal outline-none focus:bg-emerald-50"
+                      >
                         {exp.location}
                       </span>
                     </div>
                     <div className="flex justify-between gap-4">
-                      <span>{exp.role}</span>
-                      <span className="shrink-0">{exp.dateRange}</span>
+                      <span
+                        contentEditable={editable}
+                        suppressContentEditableWarning
+                        onBlur={(e) =>
+                          updateExperienceField(
+                            eIdx,
+                            "role",
+                            e.currentTarget.textContent ?? exp.role
+                          )
+                        }
+                        className="outline-none focus:bg-emerald-50"
+                      >
+                        {exp.role}
+                      </span>
+                      <span
+                        contentEditable={editable}
+                        suppressContentEditableWarning
+                        onBlur={(e) =>
+                          updateExperienceField(
+                            eIdx,
+                            "dateRange",
+                            (e.currentTarget.textContent ?? "").trim()
+                          )
+                        }
+                        className="shrink-0 outline-none focus:bg-emerald-50"
+                      >
+                        {exp.dateRange}
+                      </span>
                     </div>
-                    {exp.subProjects.map((sub) => (
-                      <div key={sub.id} className="mt-1">
-                        <div className="flex justify-between gap-4 font-bold">
-                          <span>{sub.title}</span>
-                          <span className="shrink-0">{sub.dateRange}</span>
+                    {exp.subProjects.map((sub, sIdx) => {
+                      const hasHeaderRow =
+                        sub.title.trim().length > 0 ||
+                        sub.dateRange.trim().length > 0;
+                      return (
+                        <div
+                          key={sub.id}
+                          className={hasHeaderRow ? "mt-1" : "mt-0.5"}
+                        >
+                          {hasHeaderRow && (
+                            <div className="flex justify-between gap-4 font-bold">
+                              <span
+                                contentEditable={editable}
+                                suppressContentEditableWarning
+                                onBlur={(e) =>
+                                  updateSubProjectField(
+                                    eIdx,
+                                    sIdx,
+                                    "title",
+                                    (e.currentTarget.textContent ?? "").trim()
+                                  )
+                                }
+                                className="outline-none focus:bg-emerald-50"
+                              >
+                                {sub.title}
+                              </span>
+                              <span
+                                contentEditable={editable}
+                                suppressContentEditableWarning
+                                onBlur={(e) =>
+                                  updateSubProjectField(
+                                    eIdx,
+                                    sIdx,
+                                    "dateRange",
+                                    (e.currentTarget.textContent ?? "").trim()
+                                  )
+                                }
+                                className="shrink-0 outline-none focus:bg-emerald-50"
+                              >
+                                {sub.dateRange}
+                              </span>
+                            </div>
+                          )}
+                          {sub.techStack && (
+                            <p
+                              contentEditable={editable}
+                              suppressContentEditableWarning
+                              onBlur={(e) =>
+                                updateSubProjectField(
+                                  eIdx,
+                                  sIdx,
+                                  "techStack",
+                                  (e.currentTarget.textContent ?? "").trim()
+                                )
+                              }
+                              className="text-[0.91em] outline-none focus:bg-emerald-50"
+                            >
+                              {sub.techStack}
+                            </p>
+                          )}
+                          <ul className="mt-0.5 list-disc space-y-[1.5px] pl-4">
+                            {sub.bullets.map((b, bIdx) => (
+                              <li
+                                key={bIdx}
+                                contentEditable={editable}
+                                suppressContentEditableWarning
+                                onBlur={(e) =>
+                                  updateSubProjectBullet(
+                                    eIdx,
+                                    sIdx,
+                                    bIdx,
+                                    e.currentTarget.textContent ?? b
+                                  )
+                                }
+                                className="outline-none focus:bg-emerald-50"
+                              >
+                                {b}
+                              </li>
+                            ))}
+                          </ul>
                         </div>
-                        {sub.techStack && (
-                          <p className="text-[0.91em]">{sub.techStack}</p>
-                        )}
-                        <ul className="mt-0.5 list-disc space-y-[1.5px] pl-4">
-                          {sub.bullets.map((b, bIdx) => (
-                            <li key={bIdx}>{b}</li>
-                          ))}
-                        </ul>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 )
               )}
@@ -585,25 +797,23 @@ export function ResumePreviewSheet({
         <button
           type="button"
           onClick={handleAutoFit}
-          className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg bg-brand-600/20 px-3 text-[11px] font-semibold text-brand-300 hover:bg-brand-600/30"
+          className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg bg-brand-600/15 px-3 text-[11px] font-semibold text-brand-600 hover:bg-brand-600/25 dark:text-brand-300"
         >
           <Minimize2 className="h-3.5 w-3.5" />
-          Auto-Fit to 1 Page
+          Auto-Fit Spacing
         </button>
       </div>
 
-      {content.fitMeta.droppedBullets.length > 0 && (
-        <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-[11px] text-amber-200">
-          <p className="font-bold text-amber-300">
-            Dropped {content.fitMeta.droppedBullets.length} lowest-priority
-            bullet(s) to preserve the 1-page limit:
-          </p>
-          <ul className="mt-1 list-disc pl-4">
-            {content.fitMeta.droppedBullets.map((b, idx) => (
-              <li key={idx}>{b}</li>
-            ))}
-          </ul>
-        </div>
+      {(!fitInfo.fits || domOverflow) && (
+        <OnePageTrimAdvisor
+          content={content}
+          analysis={analysis}
+          jdText={jdText}
+          domOverflow={domOverflow}
+          onApplyDrop={(next, label) => onChange(next, label)}
+          onSwitchToShort={onSwitchToShort}
+          onOpenEdit={onOpenEdit}
+        />
       )}
 
       {/* Paper Sheet Wrapper */}

@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { fitResumeToOnePage } from "@/lib/resume/fit-check";
-import { fallbackTailorResume } from "@/lib/resume/generator";
+import {
+  applySelectedTrimDrops,
+  buildSectionTrimSuggestions,
+  fitResumeToOnePage,
+} from "@/lib/resume/fit-check";
+import {
+  applyBulletEmphasisFromBank,
+  buildBulletEmphasisInstruction,
+  fallbackTailorResume,
+} from "@/lib/resume/generator";
 import {
   buildResumeFilename,
   exportResumeToPdfBytes,
@@ -35,7 +43,7 @@ describe("Phase 3: Pre-Generation Suggestions, Fit Check & PDF Export", () => {
     expect(matchedSkills.length).toBeGreaterThan(0);
   });
 
-  it("enforces one-page fit check even on dense content and generates valid PDF bytes", async () => {
+  it("never auto-drops bullets on dense content, flags overflow with section-wise trim options, and generates valid PDF bytes", async () => {
     const dense = fallbackTailorResume("Razorpay", "Data Analyst Intern", {
       profile: SEED_PROFILE,
       selectedProjects: SEED_PROJECTS, // all 4 projects + experience + leadership + achievements
@@ -51,7 +59,28 @@ describe("Phase 3: Pre-Generation Suggestions, Fit Check & PDF Export", () => {
     expect(check.success).toBe(true);
 
     const fit = fitResumeToOnePage(dense.resumeContent);
-    expect(fit.fits).toBe(true);
+    // Must preserve all projects and never auto-drop bullets silently
+    expect(fit.fittedContent.projects.length).toBe(SEED_PROJECTS.length);
+    expect(fit.fittedContent.fitMeta.droppedBullets).toEqual([]);
+
+    const trimSuggestions = buildSectionTrimSuggestions(
+      fit.fittedContent,
+      null,
+      SEED_SAMPLE_JDS[0].jdText
+    );
+    expect(trimSuggestions.length).toBeGreaterThan(0);
+    expect(trimSuggestions.some((s) => s.section === "projects")).toBe(true);
+    expect(trimSuggestions.some((s) => s.section === "skills")).toBe(true);
+
+    // User chooses top low-relevance drops until it fits on 1 page
+    const chosenIds = trimSuggestions
+      .filter((s) => s.id.startsWith("proj:") || s.id.startsWith("lead:") || s.id.startsWith("ach:"))
+      .slice(0, 4)
+      .map((s) => s.id);
+    const trimmed = applySelectedTrimDrops(fit.fittedContent, chosenIds);
+    const afterFit = fitResumeToOnePage(trimmed);
+    expect(afterFit.estimatedHeightPt).toBeLessThan(fit.estimatedHeightPt);
+    expect(afterFit.fits).toBe(true);
 
     const filename = buildResumeFilename(
       SEED_PROFILE.name,
@@ -61,13 +90,13 @@ describe("Phase 3: Pre-Generation Suggestions, Fit Check & PDF Export", () => {
     );
     expect(filename).toBe("Soyanshu_Sahoo_Razorpay_Data_Analyst_Intern.pdf");
 
-    const pdfBytes = await exportResumeToPdfBytes(fit.fittedContent);
+    const pdfBytes = await exportResumeToPdfBytes(afterFit.fittedContent);
     expect(pdfBytes.byteLength).toBeGreaterThan(1500);
     // Verify PDF header "%PDF-"
     const header = new TextDecoder().decode(pdfBytes.slice(0, 5));
     expect(header).toBe("%PDF-");
 
-    const tex = generateLatexSource(fit.fittedContent);
+    const tex = generateLatexSource(afterFit.fittedContent);
     expect(tex).toMatch(/\\documentclass\[a4paper,(9\.8|9\.5|9\.0|10\.2|10\.8)pt\]\{article\}/);
     expect(tex).toContain("\\usepackage{fontawesome5}");
     expect(tex).toContain("Soyanshu Sahoo");
@@ -166,6 +195,93 @@ describe("Phase 3: Pre-Generation Suggestions, Fit Check & PDF Export", () => {
     );
 
     const pdfBytes = await exportResumeToPdfBytes(reorderedT2);
+    expect(new TextDecoder().decode(pdfBytes.slice(0, 5))).toBe("%PDF-");
+  });
+
+  it("switches project description lengths via bullet emphasis while preserving custom order", () => {
+    const base = fallbackTailorResume("Razorpay", "Data Analyst Intern", {
+      templateId: "template_1",
+      sectionOrder: ["projects", "education", "experience", "skills"],
+      profile: SEED_PROFILE,
+      selectedProjects: SEED_PROJECTS.slice(0, 2),
+      chosenSkillGroups: SEED_PROFILE.skills,
+      chosenCoursework: SEED_PROFILE.coursework,
+      includeEducation: true,
+      includeExperience: true,
+      includeLeadership: false,
+      includeAchievements: false,
+      bulletStyle: "technical",
+    }).resumeContent;
+
+    expect(base.bulletStyle).toBe("technical");
+    const techLen = base.projects[0].bullets.join(" ").length;
+
+    const shortened = applyBulletEmphasisFromBank(base, SEED_PROJECTS, "short");
+    expect(shortened.bulletStyle).toBe("short");
+    expect(shortened.sectionOrder?.[0]).toBe("projects");
+    expect(shortened.projects[0].bullets).toEqual(SEED_PROJECTS[0].bullets.short);
+    expect(shortened.projects[0].bullets.join(" ").length).toBeLessThanOrEqual(
+      techLen
+    );
+    expect(TailoredResumeContentSchema.safeParse(shortened).success).toBe(true);
+
+    const impacted = applyBulletEmphasisFromBank(
+      shortened,
+      SEED_PROJECTS,
+      "impact"
+    );
+    expect(impacted.bulletStyle).toBe("impact");
+    expect(impacted.projects[0].bullets).toEqual(
+      SEED_PROJECTS[0].bullets.impact
+    );
+
+    expect(buildBulletEmphasisInstruction("short")).toContain("10-16 words");
+    expect(buildBulletEmphasisInstruction("technical")).toContain("18-28 words");
+  });
+
+  it("omits sub-project header/timeline row in LaTeX & PDF when experience subProject title and dateRange are blank", async () => {
+    const content = fallbackTailorResume("Razorpay", "Backend Intern", {
+      templateId: "template_1",
+      profile: {
+        ...SEED_PROFILE,
+        experience: [
+          {
+            id: "exp-flat",
+            organization: "Acme Corp",
+            location: "Remote",
+            role: "Software Engineering Intern",
+            dateRange: "May 2025 - Jul 2025",
+            subProjects: [
+              {
+                id: "sub-flat",
+                title: "",
+                techStack: "",
+                dateRange: "",
+                bullets: ["Built Go worker service reducing latency by 30%."],
+              },
+            ],
+          },
+        ],
+      },
+      selectedProjects: SEED_PROJECTS.slice(0, 1),
+      chosenSkillGroups: SEED_PROFILE.skills,
+      chosenCoursework: [],
+      includeEducation: true,
+      includeExperience: true,
+      includeLeadership: false,
+      includeAchievements: false,
+      bulletStyle: "short",
+    }).resumeContent;
+
+    expect(TailoredResumeContentSchema.safeParse(content).success).toBe(true);
+    const tex = generateLatexSource(content);
+    expect(tex).toContain("\\Entry{Acme Corp}{Remote}{Software Engineering Intern}{May 2025 - Jul 2025}");
+    // Must not emit an EntrySub call inside document body when subProject header & timeline are blank
+    const body = tex.split("\\begin{document}")[1] ?? "";
+    expect(body).not.toContain("\\EntrySub");
+    expect(body).toContain("Built Go worker service reducing latency by 30\\%.");
+
+    const pdfBytes = await exportResumeToPdfBytes(content);
     expect(new TextDecoder().decode(pdfBytes.slice(0, 5))).toBe("%PDF-");
   });
 });
